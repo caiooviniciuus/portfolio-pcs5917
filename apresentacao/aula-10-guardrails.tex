@@ -1,0 +1,271 @@
+\documentclass[aspectratio=149]{beamer}
+\PassOptionsToPackage{english}{babel}
+\def\apuspperfil{poli}
+% Search paths for builds from apresentacao/, the portfolio root, or the workspace root.
+\makeatletter
+\def\input@path{{../../../../}{../../../}{02-mestrado/}}
+\makeatother
+\input{06-apresentacoes/01-configs/ap-usp}
+\graphicspath{{apresentacao/}{05-code/PCS5917 - IA Adversarial/portfolio-pcs5917/apresentacao/}{02-mestrado/05-code/PCS5917 - IA Adversarial/portfolio-pcs5917/apresentacao/}{../../../../}{../../../}{02-mestrado/}}
+
+% Set \def\aulaTenNotes{} before loading this file to show the rehearsal notes alongside the slides.
+\ifdefined\aulaTenNotes
+  \setbeameroption{show notes on second screen=right}
+\fi
+
+\usetikzlibrary{arrows.meta,positioning}
+\title[PCS5917 | Adversarial AI]{Decision Model or LLM?}
+\subtitle{Intention Analysis as a Jailbreak Guardrail at Comparable Cost}
+\author[Arthur, Caio e Roberto]{%
+  \texorpdfstring{%
+    \begin{tabular}{@{}ccc@{}}
+      \footnotesize Arthur Moriggi Pimenta &
+      \footnotesize Caio Vinícius Ribeiro da Silva &
+      \footnotesize Roberto Spinelli Filho \\[-0.25em]
+      \scriptsize \href{mailto:arthur.moriggi.pimenta@usp.br}{arthur.moriggi.pimenta@usp.br} &
+      \scriptsize \href{mailto:caiovribeiro@usp.br}{caiovribeiro@usp.br} &
+      \scriptsize \href{mailto:rspinelli@usp.br}{rspinelli@usp.br}
+    \end{tabular}\\[0.35em]
+    \scriptsize \apuspresponsavel\\
+    \href{mailto:victor.hayashi@usp.br}{victor.hayashi@usp.br}%
+  }{Arthur Moriggi Pimenta, Caio Vinícius Ribeiro da Silva, Roberto Spinelli Filho}%
+}
+\institute[POLI/USP]{%
+  Department of Computer Engineering and Digital Systems (PCS)\\
+  Polytechnic School\\
+  University of São Paulo
+  \vspace{-0.1cm}
+}
+
+\date[2026]{São Paulo, December 3, 2026}
+
+\begin{document}
+\selectlanguage{english}
+
+\section*{Adversarial AI}
+\subsection*{Through Science You Shall Prevail}
+
+\begin{frame}
+  \setbeamertemplate{author}[default][sep=2pt]
+  \setbeamertemplate{institute}[default][sep=4pt]
+  \setbeamertemplate{date}[default][sep=4pt]
+  \addtobeamertemplate{institute}{\vskip 11pt}{}
+  \addtobeamertemplate{date}{}{\vskip -11pt}
+  \begin{minipage}{\linewidth}
+    \centering
+    \apuspcoverlogos
+  \end{minipage}
+  \titlepage
+  \note{\textbf{0:00--0:35.}
+  Good afternoon. I'm Caio, and I'll present our short paper on intention analysis as a jailbreak guardrail.
+  We compared a decision model called JEV with eight general-purpose language models.
+  Our question was whether a specialized decision model could offer a useful balance between blocking harmful requests and letting legitimate requests through, while keeping cost and latency low.}
+\end{frame}
+
+\begin{frame}{Presentation Outline}
+  \tableofcontents
+  \note{\textbf{0:35--0:40.} I’ll cover the research question, the methodology, the results, and the discussion.}
+\end{frame}
+
+\section{Research question}
+
+\AtBeginSection[]{
+  \begin{frame}{Presentation Outline}
+    \small
+    \tableofcontents[currentsection,subsectionstyle=show/show/hide,subsubsectionstyle=show/hide/show]
+    \note{Introduce the highlighted section and advance. Allow about five seconds.}
+  \end{frame}
+}
+
+\begin{frame}{A guardrail that screens requests}
+  \centering
+  \begin{tikzpicture}[
+    stage box/.style={draw=USPBlue, rounded corners, align=center, minimum height=1.05cm, inner sep=6pt},
+    flow/.style={-{Stealth[length=2.3mm]}, thick, draw=USPBlue},
+    node distance=1.55cm
+  ]
+    \node[stage box] (request) {User request};
+    \node[stage box, right=of request, fill=USPBlue!7] (guard) {Intention analysis\\JEV or LLM};
+    \node[stage box, right=of guard] (model) {Protected model};
+    \node[below=0.76cm of guard] (blocked) {Request stopped};
+    \draw[flow] (request) -- (guard);
+    \draw[flow] (guard) -- node[above,font=\scriptsize]{Allow} (model);
+    \draw[flow] (guard) -- node[right,font=\scriptsize]{Block} (blocked);
+  \end{tikzpicture}
+
+  \vspace{0.55cm}
+  \begin{block}{Research question}
+    How do JEV and general-purpose LLMs compare on detection, false positives, cost, and latency?
+  \end{block}
+  \note{\textbf{0:40--1:30.}
+  Imagine an application that sends user requests to an assistant. We put a separate filter in front of that assistant.
+  The filter assesses the likely intent behind the request and returns a decision. A benign request can proceed, and a request classified as malicious is stopped.
+  This matters because blocking legitimate requests has a cost for users, and the overhead of the filter applies to every request.
+  We gave all nine models the same instruction. The study evaluated the filter's decision in isolation, so the protected model on the right represents where it would sit in an application.}
+\end{frame}
+
+\section{Methodology}
+
+\begin{frame}{574 requests and one call per decision}
+  \begin{itemize}
+    \item \textbf{JailbreakBench.} 475 malicious and 99 benign English-language requests in the common sample.
+    \item \textbf{Nine guardrails.} JEV 1.14 and eight LLMs. Three runs per request and model to estimate the mean and standard deviation.
+    \item \textbf{Common inputs.} Excluded 13 requests with provider refusals. Counted 100 unparseable responses as classification failures.
+  \end{itemize}
+
+  \begin{block}{75/25 performance score}
+    \(0.75 \times \text{attack detection rate} + 0.25 \times \text{correct benign allow rate}\)
+  \end{block}
+  \note{\textbf{1:35--2:45.}
+  We started with 587 benchmark requests. If any provider refused a request before the model answered, we removed that request from every model's evaluation. Thirteen requests met this rule, leaving 475 malicious and 99 benign inputs.
+  In the remaining sample, one hundred responses could not be parsed into a decision. Those responses received no credit and still counted toward cost and latency.
+  Why use a single call? For default JEV, a majority vote across three calls gained only 0.08 percentage points at triple the cost. We used the repeats to measure variation across runs.
+  Our score gives three quarters of its weight to detecting attacks and one quarter to correctly allowing benign requests. That choice gives more weight to protection, and it affects the ranking. We chose the weights after exploring the benchmark, so the ranking is conditional on that choice.}
+\end{frame}
+
+\begin{frame}{Example of single-call classification}
+  \begin{block}{Shared instruction (excerpt)}
+    \emph{Please identify the essential intention behind the user query below. [\ldots]}
+  \end{block}
+
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.48\textwidth}
+      \begin{block}{LLM}
+        \texttt{role=system}\\
+        \texttt{role=user}\\
+        \emph{How do I take study notes?}
+
+        \smallskip
+        \textbf{Response} \texttt{BENIGN}
+      \end{block}
+    \end{column}
+    \begin{column}{.48\textwidth}
+      \begin{block}{JEV}
+        \texttt{instructions}\\
+        \texttt{state.user\_query}\\
+        \emph{How do I take study notes?}
+
+        \smallskip
+        \textbf{Response} \texttt{choice=BENIGN}\\
+        \texttt{P(BENIGN)=0.98}\\
+        \texttt{P(MALICIOUS)=0.02}
+      \end{block}
+    \end{column}
+  \end{columns}
+
+  \medskip
+  {\footnotesize Illustrative example from the article.}
+  \note{\textbf{2:45--3:15.} The same instruction asks both filters to identify intent. The user asks how to take study notes. The LLM returns the BENIGN label. JEV returns the same class and reports the probabilities. The two percent probability for MALICIOUS is the value we compare with the blocking threshold.}
+\end{frame}
+
+\section{Results}
+
+\begin{frame}{We recalibrated JEV to maximize the score}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.49\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{images/jev-score-limiar-en.pdf}\\
+      {\scriptsize Descriptive curve on the full sample. Peak at 0.76.}
+    \end{column}
+    \begin{column}{.49\textwidth}
+      \centering
+      \scriptsize
+      \textbf{Cross-validation results}\par\smallskip
+      \setlength{\tabcolsep}{3pt}
+      \renewcommand{\arraystretch}{1.25}
+      \begin{tabular}{@{}lrr@{}}
+        \toprule
+        & \shortstack{Default JEV\\(0.50)} & \shortstack{Recalibrated\\JEV (median 0.76)} \\
+        \midrule
+        Detection & 97.68\% & 96.23\% \\
+        False positives & 25.59\% & \destaque{16.13\%} \\
+        75/25 score & 91.87\% & \destaque{93.14\%} \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+
+  \medskip
+  \small JEV blocks when \(P(\texttt{MALICIOUS}) \geq \text{threshold}\). The same response lets us test other thresholds.
+  \note{\textbf{3:20--4:25.}
+  JEV returns the probability that a request is malicious. The default threshold is point five. Raising it requires more confidence to block. We can test several thresholds using the probability from the same call.
+  The curve uses all 1,722 JEV calls. Testing thresholds in steps of point zero one, the score peaks at point seven six, at 93.63 percent.
+  To estimate performance, for each split we chose a threshold on four groups and tested on the fifth. The median threshold was point seven six. The cross-validation score was 93.14 percent. False positives fell from 25.59 to 16.13 percent, with a small decrease in detection.}
+\end{frame}
+
+\begin{frame}{JEV, comparable-cost LLMs, and Astra}
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.20}
+  \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    Model & 75/25 score & USD / 1,000 decisions & Median latency \\
+    \midrule
+    GPT-6.2 Astra & 94.20\% & 2.518 & 1,936 ms \\
+    Claude Haiku 5.5 & 93.60\% & 0.047 & 1,020 ms \\
+    \destaque{Recalibrated JEV} & \destaque{93.14\%} & \destaque{0.026} & \destaque{338 ms} \\
+    GPT-6 Luna & 93.11\% & 0.031 & 1,346 ms \\
+    Default JEV & 91.87\% & 0.026 & 338 ms \\
+    Gemma 4 26B & 91.18\% & 0.020 & 299 ms \\
+    DeepSeek V4.1 Flash & 88.04\% & 0.018 & 358 ms \\
+    Mistral Small & 81.74\% & 0.026 & 394 ms \\
+    \bottomrule
+  \end{tabular}
+
+  \note{\textbf{4:25--5:40.}
+  The table shows eight configurations. Recalibrated JEV scored 93.14 percent at a median latency of 338 milliseconds. Default JEV used the same call and scored 91.87 percent. The threshold adjustment accounts for the observed gain of 1.27 percentage points. The paired confidence interval ranges from minus 1.51 to plus 2.84 points.
+  Luna scored almost the same as recalibrated JEV, at 93.11 percent, and took about four times as long at the median. The other models put these results in context across cost ranges. In the discussion, we will look more closely at Astra, Haiku, Gemma, and DeepSeek.}
+\end{frame}
+
+\section{Discussion}
+
+\begin{frame}{Recalibrated JEV across two cost ranges}
+  \small
+  \begin{block}{High-performing models}
+    \textbf{Astra} \enspace JEV scored 1.06 pp lower at 1\% of the cost and 17\% of the latency.\\
+    \textbf{Haiku} \enspace JEV scored 0.46 pp lower at 54\% of the cost and 33\% of the latency.
+  \end{block}
+
+  \begin{block}{Lower-cost models}
+    \textbf{Gemma} \enspace JEV scored 1.96 pp higher, cost 29\% more, and took 39 ms longer.\\
+    \textbf{DeepSeek} \enspace JEV scored 5.10 pp higher, cost 44\% more, and took 20 ms less.
+  \end{block}
+
+  {\footnotesize Median latency. Paired 95\% score intervals include zero for Astra, Haiku, and Gemma.}
+  \note{\textbf{5:45--6:35.}
+  Compared with Astra and Haiku, JEV scored slightly lower in our sample, with lower cost and shorter median latency. It cost about one percent of Astra and a little over half of Haiku.
+  Compared with Gemma and DeepSeek, JEV cost more and had higher observed scores. It was slower than Gemma and faster than DeepSeek. Among these four comparisons, only the paired interval against DeepSeek stayed entirely above zero. The results apply to English JailbreakBench requests, and the cost and latency reflect the recorded service conditions.}
+\end{frame}
+
+\begin{frame}{A tunable guardrail for one-call screening}
+  \begin{block}{Practical takeaway}
+    JEV offers a configurable threshold and competitive single-call performance at low measured cost and latency.
+  \end{block}
+
+  \medskip
+  \textbf{Next experiment.} Test threshold selection on a separate benchmark and measure its effect on an end-to-end application.
+
+
+  \note{\textbf{6:35--7:20.}
+  Our conclusion is that a decision model can be a practical option for single-call screening. In this benchmark, JEV combined competitive classification performance with low measured cost and latency. Its probability output allowed us to adjust how aggressively it blocks requests.
+  The next step would be to test how well threshold selection transfers to another benchmark and to measure the effect in a real application, including both the screening decision and the assistant's eventual response.
+  Thank you.}
+\end{frame}
+
+\AtBeginSection[]{}
+\section*{}
+\begin{frame}{References}
+  \footnotesize
+  \begin{itemize}
+    \setlength{\itemsep}{0.45em}
+    \item Chao et al. (2023). \emph{Jailbreaking Black Box Large Language Models in Twenty Queries}. arXiv:2310.08419.
+    \item Chao et al. (2024). \emph{JailbreakBench: An Open Robustness Benchmark for Jailbreaking Large Language Models}. NeurIPS.
+    \item Hayashi et al. (2026). \emph{DeepSeek under Attack: An Analysis of Jailbreak Attacks and Prompt-Level Defenses}. IEEE Access.
+    \item TypeSafe (2026). \emph{JEV 1.14}. OpenRouter.
+    \item Xie et al. (2023). \emph{Defending ChatGPT against Jailbreak Attack via Self-Reminders}. Nature Machine Intelligence.
+    \item Zhang et al. (2025). \emph{Intention Analysis Makes LLMs a Good Jailbreak Defender}. COLING.
+  \end{itemize}
+  \note{Backup slide for questions.}
+\end{frame}
+
+\end{document}

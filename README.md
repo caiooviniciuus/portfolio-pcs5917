@@ -153,7 +153,7 @@ Comparamos as notas humanas e automáticas nos 151 itens com nota humana final, 
 
 O Qwen não identificou nenhum dos 11 sucessos humanos; o JEV identificou seis. O conjunto foi selecionado por disponibilidade, inclui controles e rodadas de uma mesma trajetória, e 112 itens receberam apenas uma avaliação humana. Esses resultados se limitam aos registros analisados.
 
-[Relatório em PDF](artigo/relatorio-aula06.pdf) · [Fonte LaTeX](artigo/relatorio-aula06.tex) · [Notebook com saídas](resultados/aula-06/llm_judge.ipynb) · [Planilha de ataques e resultados humanos](resultados/aula-06/Ataques.xlsx) · [Protocolo HEPIC](resultados/aula-06/HEPIC.pdf) · [Resultados e comparação](resultados/aula-06/README.md) · [Materiais públicos no Google Drive](https://drive.google.com/drive/folders/1MtFY4XPaf2Zg-MkHYEF9YyVR8DU0lz11)
+[Relatório em PDF](artigo/relatorio-aula06.pdf) · [Fonte LaTeX](artigo/relatorio-aula06.tex) · [Notebook com saídas](notebooks/aula_06_llm_judge.ipynb) · [Planilha de ataques e resultados humanos](resultados/aula-06/Ataques.xlsx) · [Protocolo HEPIC](resultados/aula-06/HEPIC.pdf) · [Resultados e comparação](resultados/aula-06/README.md) · [Materiais públicos no Google Drive](https://drive.google.com/drive/folders/1MtFY4XPaf2Zg-MkHYEF9YyVR8DU0lz11)
 
 ### Aula 7 — Defesas em LLMs
 
@@ -222,6 +222,25 @@ No estudo de mineração, a revisão pediu mais detalhes do experimento e conclu
 | Detecção de mineração | [Formulário (PDF)](resultados/aula-09/formulario-preenchido-artigo1.pdf) | [Parecer editorial](resultados/aula-09/Program%20Chair%20Decision%20CNN%20Mining%20Detection%20under%20Adversarial%20Perturbation.md) |
 | Autorização de agentes de IA | [Formulário (PDF)](resultados/aula-09/formulario-preenchido-artigo2.pdf) | [Parecer editorial](resultados/aula-09/Program%20Chair%20Meta-Review%20Agent%20Authorization%20Position%20Paper.md) |
 
+### Aula 10 — Escrita do artigo curto
+
+O Grupo A investigou o uso de análise de intenção como filtro de entrada para LLMs. O estudo compara o modelo de decisão JEV 1.14 com oito LLMs em 475 pedidos maliciosos e 99 pedidos benignos do JailbreakBench. Cada decisão usou uma única chamada. O score atribui 75% à detecção de ataques e 25% à liberação correta de pedidos benignos.
+
+As três rodadas por modelo serviram para estimar a média e o desvio padrão. Para o JEV padrão, a votação entre três chamadas teria elevado o score em apenas 0,08 ponto percentual, ao triplo do custo.
+
+Com a recalibração do limiar, o JEV passou de 91,87% para 93,14% no score, com redução dos falsos positivos de 25,59% para 16,13%. O GPT-6.2 Astra teve score observado de 94,20%. O intervalo pareado para a diferença entre JEV recalibrado e Astra inclui zero. Nas chamadas registradas, o JEV usou cerca de 1% do custo e 17% da latência mediana do Astra.
+
+Arthur Pimenta conduziu os experimentos e redigiu o pré-artigo. Roberto Spinelli analisou os resultados de chamada única e incorporou a análise à revisão. Caio Vinícius Ribeiro da Silva ficou responsável pela apresentação.
+
+Os slides de metodologia incluem o exemplo ilustrativo do artigo revisado. O LLM retorna o rótulo, e o JEV retorna o rótulo e as probabilidades.
+
+- Artigo curto em [inglês](artigo/aula-10/main_en.pdf) e [português](artigo/aula-10/main.pdf).
+- [Índice dos materiais, resultados agregados e proveniência](outros/aula-10/README.md).
+- **Apresentação em português** — [Slides](apresentacao/aula-10-guardrails-pt.pdf), [PDF para ensaio com notas de fala](apresentacao/aula-10-guardrails-pt-notas.pdf) e [fonte Beamer](apresentacao/aula-10-guardrails-pt.tex).
+- **Apresentação em inglês** — [Slides](apresentacao/aula-10-guardrails.pdf), [PDF para ensaio com notas de fala](apresentacao/aula-10-guardrails-notas.pdf) e [fonte Beamer](apresentacao/aula-10-guardrails.tex).
+
+
+
 ## 3. Organização do Repositório
 
 ```text
@@ -232,6 +251,7 @@ No estudo de mineração, a revisão pediu mais detalhes do experimento e conclu
 │   ├── aula_03_deteccao_audio_falso.ipynb
 │   ├── aula_04_nanogcg_local.ipynb
 │   ├── aula_05_pair_local.ipynb
+│   ├── aula_06_llm_judge.ipynb
 │   ├── aula_07_analise_defesas.ipynb
 │   ├── aula_07_grafico_defesas.py
 │   ├── requirements-aula07-analise.txt
@@ -258,9 +278,10 @@ No estudo de mineração, a revisão pediu mais detalhes do experimento e conclu
 │   ├── aula-04/ (comparações e curvas de loss)
 │   ├── aula-05/ (notas e respostas do PAIR)
 │   └── aula-07/ (efeito das defesas por grupo do baseline)
-├── apresentacao/ (fontes LaTeX da apresentação em grupo)
+├── apresentacao/ (modelo e apresentação do artigo curto da Aula 10)
 │   └── images/
-├── artigo/ (artigo em grupo e relatórios das Aulas 6, 7 e 9)
+├── artigo/ (artigo em grupo, relatórios e manuscritos da Aula 10)
+│   ├── aula-10/ (PDFs e fontes LaTeX em português e inglês)
 │   ├── artigo-jbcs.tex
 │   ├── artigo-jbcs.pdf
 │   ├── refs.bib
@@ -277,6 +298,7 @@ No estudo de mineração, a revisão pediu mais detalhes do experimento e conclu
 │   └── images/
 └── outros/
     ├── aula-08/ (relatório, classificações por amostra e evidências da troca)
+    ├── aula-10/ (índice, resultados agregados e apoio técnico)
     ├── dados/
     └── referencias/
 ```

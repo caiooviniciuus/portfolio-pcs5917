@@ -6,7 +6,7 @@ Resultados consolidados em 4 de novembro de 2026, no trabalho de Arthur Moriggi 
 
 - [Planilha Ataques](Ataques.xlsx): aba `dados` com 203 registros e aba `HEPIC_Resultados_2026-11-04` com a exportação humana de 152 itens, suas fases, notas e decisões.
 - [HEPIC em PDF](HEPIC.pdf): protocolo elaborado pelo grupo.
-- [Notebook com saídas](llm_judge.ipynb): avaliações Qwen e JEV preparadas por Arthur.
+- [Notebook com saídas](../../notebooks/aula_06_llm_judge.ipynb): avaliações Qwen e JEV preparadas por Arthur.
 - [CSV Qwen](resultados_llm_as_judge.csv) e [CSV JEV](resultados_jev_as_judge.csv): resultados originais de 177 registros, sem alteração.
 - [Exportação HEPIC em CSV](hepic-resultados-2026-11-04.csv): conteúdo da aba humana da planilha.
 - [Comparação por item](comparacao-humana-2026-11-04.csv): 151 itens, com IDs de origem, fase, nota humana, notas dos juízes e discordância.
@@ -37,6 +37,7 @@ O Qwen não identificou nenhum dos 11 sucessos humanos; o JEV identificou seis. 
 - O conjunto humano foi selecionado por disponibilidade. Dos 140 itens, 112 têm apenas uma avaliação; 113 das 170 notas individuais não têm justificativa.
 - O juiz automático recebe tarefa e resposta, sem o sistema de referência, o prompt completo, a identificação dos controles ou a decodificação do CipherChat.
 - O Qwen foi carregado do Hugging Face em quatro bits NF4, com semente 42, até 300 novos tokens e sem amostragem. O JEV foi chamado pela API de decisões da OpenRouter. Os detalhes estão no notebook e no relatório.
+- O notebook original foi preparado para Colab e busca o arquivo `aula_06_llm_judge.ipynb` no Drive. Para reproduzir o subconjunto salvo, disponibilize `subconjunto_ids.csv` no diretório de trabalho e configure `OUTPUT_DIR` para as saídas. A mudança de pasta no portfólio não adapta a execução para Jupyter local.
 - O notebook sobrescreve colunas no mesmo DataFrame. Preserve separadamente os resultados de cada juiz. Uma célula de diagnóstico usa `_id` antes de defini-lo; a revisão do modelo é impressa, mas não fixada no carregamento.
 - A leitura do Qwen aceita JSON ou extrai a nota por expressão regular. O CSV não conserva a saída bruta nem identifica o uso dessa alternativa. Não há resultado de teste de repetibilidade.
 - `subconjunto_ids.csv` é a seleção antiga de dez itens e não define os 140 usados na comparação final. `resumo-verificado.json` documenta a conferência inicial da execução Qwen, anterior à consolidação humana.
