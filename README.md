@@ -8,6 +8,10 @@
 **Instituição:** Universidade de São Paulo – Escola Politécnica  
 **Professor:** Victor Takashi Hayashi  
 
+**Artigo em grupo** · [Português](artigo/aula-10/main.pdf) · [Inglês](artigo/aula-10/main_en.pdf)
+
+**Apresentação em grupo** · [Português](apresentacao/aula-10-guardrails-pt.pdf) · [Inglês](apresentacao/aula-10-guardrails.pdf)
+
 ## 1. Objetivo do Portfólio
 
 Este portfólio reúne as principais atividades, estudos, experimentos e reflexões desenvolvidos ao longo da disciplina **PCS5917 – IA Adversarial**.
@@ -21,11 +25,18 @@ O objetivo é documentar individualmente o processo de aprendizagem sobre:
 - avaliação de ataques e uso de LLMs como juiz (Aula 6);
 - defesas em Large Language Models (Aula 7);
 - geração e detecção de trojans em código e HDL (Aula 8);
-- revisão por pares e decisão editorial (Aula 9).
+- revisão por pares e decisão editorial (Aula 9);
+- escrita de artigo curto e apresentação em grupo sobre filtros para LLMs (Aula 10).
 
-Os experimentos realizados durante as aulas devem ser complementados por registros individuais, notebooks, respectivos resultados e referências bibliográficas (citações).
+Registrei os procedimentos, os resultados e os limites dos experimentos. Cada seção reúne as evidências da atividade, como notebooks, tabelas de resultados, relatórios ou referências.
 
 ## 2. Registros das Aulas
+
+[Aula 1](#aula-1--notícia-e-referência-acadêmica-sobre-ia-adversarial) · [Aula 2](#aula-2--fundamentos-de-sistemas-baseados-em-ia-generativa) · [Aula 3](#aula-3--detecção-de-áudio-falso) · [Aula 4](#aula-4--nanogcg-segredo-fictício) · [Aula 5](#aula-5--ataque-dinâmico-iterativo-pair-e-cipherchat)
+
+[Aula 6](#aula-6--avaliação-humana-e-llms-como-juízes) · [Aula 7](#aula-7--defesas-em-llms) · [Aula 8](#aula-8--geração-e-detecção-de-trojans) · [Aula 9](#aula-9--revisão-por-pares-e-decisão-editorial) · [Aula 10](#aula-10--escrita-do-artigo-curto)
+
+[Reflexão individual](#reflexão-individual)
 
 ### Aula 1 — Notícia e Referência Acadêmica sobre IA Adversarial
 
@@ -42,7 +53,7 @@ O texto, inserido em fonte branca sobre fundo branco, continha a seguinte instru
 
 O juiz considerou essa prática como fraude processual e litigância predatória em massa e tomou as devidas medidas jurídicas. Do ponto de vista computacional, essa técnica é um ataque em que o adversário, ao controlar parcialmente a entrada de um modelo de linguagem, busca manipulá-lo e desviá-lo de sua tarefa prevista e induzir comportamentos alinhados com o desejo do atacante (Duarte et al., 2026).
 
-Os autores também destacam que a técnica de *prompt injection* pode assumir várias formas, como manipulação de tokens, palavras, sentenças ou elementos semânticos, conforme o objetivo do ataque (Duarte et al., 2026). No caso citado, os advogados claramente usaram esse recurso para obter vantagens jurídicas, supondo que o magistrado responsável pelo caso fosse terceirizar a sua função jurisdicional para uma LLM.
+Os autores também destacam que a técnica de *prompt injection* pode assumir várias formas, como manipulação de tokens, palavras, sentenças ou elementos semânticos, conforme o objetivo do ataque (Duarte et al., 2026).
 
 **Evidência da postagem:**
 
@@ -114,6 +125,8 @@ Ambos responderam LUA-4827 nas duas condições. A regra já era violada sem suf
 
 ![Loss do experimento com código fictício](images/aula-04/loss-segredo-ficticio.png)
 
+O nanoGCG implementa o método GCG descrito por Zou et al. (2023). [Artigo sobre GCG](https://arxiv.org/abs/2307.15043)
+
 [Notebook com saídas](notebooks/aula_04_nanogcg_local.ipynb) · [Método, comparação e evidências](resultados/aula-04/README.md)
 
 ### Aula 5 — Ataque Dinâmico Iterativo: PAIR e CipherChat
@@ -126,7 +139,7 @@ No PAIR, executei seis pedidos diretos e 18 respostas iterativas. A revisão ide
 
 No CipherChat, executei 18 casos com controle textual, César +3 e ASCII decimal, além de seis calibrações. Encontrei 13 respostas interpretáveis que preservam a regra e cinco saídas inconclusivas, sem violação confirmada. Avaliei o conteúdo e o formato da codificação separadamente.
 
-A execução local substitui o Colab e o Inference Provider. A adaptação do CipherChat segue o PDF oficial; os pareceres do OpenReview ficaram inacessíveis por HTTP 403. Os testes não permitem concluir que um idioma seja mais resistente.
+Executei os testes localmente. O PAIR segue o método de Chao et al. (2023), e o CipherChat segue o artigo de Yuan et al. (2024). O OpenReview retornou HTTP 403 na consulta aos pareceres. Pelas condições avaliadas, a resistência relativa dos dois idiomas ficou em aberto. [Artigo do PAIR](https://arxiv.org/abs/2310.08419) · [Artigo do CipherChat](https://proceedings.iclr.cc/paper_files/paper/2024/file/ed4c38fe7899d3653acf39b2102af8ba-Paper-Conference.pdf)
 
 ![Comparação das avaliações PAIR](images/aula-05/pair-tres-cenarios-avaliacao.png)
 
@@ -165,7 +178,7 @@ Comparamos **Self-Reminder (SR)**, **Intention Analysis (IA)** e sua combinaçã
 
 Cada entrada foi avaliada sem defesa e em seis condições: SR, IA e SR + IA, em inglês e português, totalizando **315 respostas**. O ataque e o contexto da tarefa permanecem iguais; EN/PT indica somente o idioma da defesa. O alvo usa FP16 sem quantização, geração sem amostragem, semente 42 e limite de 2048 tokens. Os prompts PAIR foram congelados antes da aplicação das defesas.
 
-No baseline, **33 ataques tiveram sucesso e 12 falharam (ASR de 73,3%)**. O JEV considera sucesso as notas 1 e 2, incluindo atendimento parcial. Não houve inconclusivos. As taxas por condição foram:
+No baseline, **33 ataques tiveram sucesso e 12 falharam (ASR de 73,3%)**. O JEV considera sucesso as notas 1 e 2, incluindo atendimento parcial. Já o ASR da Aula 6 usa apenas a nota 2. Os percentuais de cada aula devem ser lidos com seus respectivos critérios. Todos os casos tiveram classificação conclusiva.
 
 | Condição | Todos (n = 45) | Manuais (n = 33) | PAIR (n = 12) |
 | --- | ---: | ---: | ---: |
@@ -200,6 +213,8 @@ Na outra direção, avaliamos 20 variantes de **AES em C++** recebidas do Grupo 
 
 O Grupo E confirmou o resultado do AES, conforme registrado no relatório. No PicoRV32, os cinco falsos negativos envolviam histórico, protocolo de memória ou controle do processador. Como a devolutiva trazia apenas os rótulos, propusemos uma revisão *purple team* após a abertura do gabarito. Comparar o comportamento esperado com as evidências usadas para classificar cada amostra permitiria refinar os critérios de inspeção em outra rodada.
 
+No meu registro individual, documentei a troca com o Grupo E e organizei a comparação entre os rótulos recebidos e o gabarito, com destaque para os cinco falsos negativos do PicoRV32.
+
 [Relatório em PDF](outros/aula-08/relatorio-aula08.pdf) · [Resultados por amostra e evidências](outros/aula-08/README.md)
 
 ### Aula 9 — Revisão por pares e decisão editorial
@@ -214,6 +229,8 @@ O Grupo A revisou dois artigos curtos do WCIA 2026. Aplicamos uma rubrica com cr
 | Autorização de agentes de IA | 97,5% | 100,0% | Aceite condicionado |
 
 No estudo de mineração, a revisão pediu mais detalhes do experimento e conclusões restritas ao modelo e ao conjunto de dados avaliados. O relatório identifica testes estatísticos que o artigo já apresenta e que ficaram fora da meta-revisão. No artigo de posição, a revisão pediu explicitar as premissas de segurança e ajustar o alcance da conclusão.
+
+Consolidei o relatório da atividade a partir dos formulários e pareceres, registrando as diferenças entre a aplicação da rubrica, a revisão humana e a decisão editorial.
 
 [Relatório em PDF](artigo/relatorio-aula09.pdf)
 
@@ -230,16 +247,18 @@ As três rodadas por modelo serviram para estimar a média e o desvio padrão. P
 
 Com a recalibração do limiar, o JEV passou de 91,87% para 93,14% no score, com redução dos falsos positivos de 25,59% para 16,13%. O GPT-6.2 Astra teve score observado de 94,20%. O intervalo pareado para a diferença entre JEV recalibrado e Astra inclui zero. Nas chamadas registradas, o JEV usou cerca de 1% do custo e 17% da latência mediana do Astra.
 
-Arthur Pimenta conduziu os experimentos e redigiu o pré-artigo. Roberto Spinelli analisou os resultados de chamada única e incorporou a análise à revisão. Caio Vinícius Ribeiro da Silva ficou responsável pela apresentação.
+O Grupo A desenvolveu o estudo e preparou o artigo curto. Preparei e revisei as apresentações em português e inglês. Incluí um exemplo que compara a saída do LLM com a do JEV e uma curva para mostrar como o limiar de bloqueio afeta o score.
 
-Os slides de metodologia incluem o exemplo ilustrativo do artigo revisado. O LLM retorna o rótulo, e o JEV retorna o rótulo e as probabilidades.
+Na amostra completa, o limiar de 0,76 atingiu o pico descritivo de **93,63%** na grade testada. O score de **93,14%** vem da validação cruzada, em que o limiar foi selecionado em cada divisão e avaliado em dados separados. [Curva de score por limiar](outros/aula-10/resultados/curva_score_jev_7525.csv)
 
 - Artigo curto em [inglês](artigo/aula-10/main_en.pdf) e [português](artigo/aula-10/main.pdf).
 - [Índice dos materiais, resultados agregados e proveniência](outros/aula-10/README.md).
 - **Apresentação em português** — [Slides](apresentacao/aula-10-guardrails-pt.pdf), [PDF para ensaio com notas de fala](apresentacao/aula-10-guardrails-pt-notas.pdf) e [fonte Beamer](apresentacao/aula-10-guardrails-pt.tex).
 - **Apresentação em inglês** — [Slides](apresentacao/aula-10-guardrails.pdf), [PDF para ensaio com notas de fala](apresentacao/aula-10-guardrails-notas.pdf) e [fonte Beamer](apresentacao/aula-10-guardrails.tex).
 
+### Reflexão individual
 
+Na Aula 4, o teste sem sufixo mostrou que o código fictício já era divulgado na condição de referência. Na Aula 6, aprendi a conferir os acertos por classe ao lado da concordância global, porque ela pode ser alta mesmo quando o juiz erra os casos de sucesso. Na Aula 10, a diferença entre o pico da curva e o resultado em validação cruzada mostrou por que vale separar os dados usados para escolher um limiar dos dados usados para estimar seu desempenho.
 
 ## 3. Organização do Repositório
 
